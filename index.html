@@ -1332,6 +1332,7 @@ const fmtMD = d => parse(d).toLocaleDateString('en-PH', {month:'short', day:'num
 const FAQ = [
   ['What if my rental falls on the car\'s number coding day?', 'Tell us your dates and we\'ll assign a unit that is allowed on the road those days. If that isn\'t possible, we\'ll swap cars for the coding day at no extra cost.'],
   ['Can I take the car out of Luzon on a RoRo?', 'Our cars are for trips within Luzon. RoRo trips to Mindoro, Marinduque or the Visayas need our written approval first, so message us before you book.'],
+  ['What time do I return the car?', 'At the same time you picked it up. One rental day is 24 hours, so a car taken at 9 AM on Friday is due back by 9 AM on the day you return it. Need it longer? Message us and we\'ll extend if the car is free.'],
   ['What happens if I return the car late?', 'There\'s a 1-hour grace period. After that we charge ₱300 per hour, up to the full daily rate. Let us know early if your plans change and we\'ll extend the booking if the car is free.'],
   ['What is the fuel policy?', 'Return the car with the same fuel level you received it with. If it comes back lower, we add the cost of the missing fuel plus a ₱300 refuelling fee.'],
   ['What if I get into an accident or the car breaks down?', 'Make sure everyone is safe, then call our 24/7 roadside line. Every car has comprehensive insurance; for covered damage you only pay the insurer\'s participation fee, which we deduct from your deposit.'],
@@ -1355,8 +1356,9 @@ function Calendar(root, {months, onDone, doneLabel, blocked}) {
   let view = new Date(today.getFullYear(), today.getMonth(), 1);
   /* a day is taken when the car is out that night; the return day itself stays free for the next renter */
   const ranges = () => (blocked ? blocked() : []);
-  const isTaken = ds => ranges().some(([a, b]) => ds >= a && ds < b);
-  const crosses = (a, b) => ranges().some(([x, y]) => a < y && b > x);
+  // The return day stays blocked too: the car comes back at the same time it left, so it can't go out again that day.
+  const isTaken = ds => ranges().some(([a, b]) => ds >= a && ds <= b);
+  const crosses = (a, b) => ranges().some(([x, y]) => a <= y && b >= x);
   const monthHTML = (y, m) => {
     const first = new Date(y, m, 1), lead = first.getDay(), dim = new Date(y, m + 1, 0).getDate();
     let cells = '';

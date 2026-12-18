@@ -358,8 +358,8 @@ function availability_() {
   Object.keys(vehicles).forEach(k => {
     const v = vehicles[k];
     if (v.status !== 'Rented') return;
-    const end = v.booked.filter(b => b[0] <= today && b[1] >= today).reduce((m, b) => b[1] > m ? b[1] : m, tomorrow);
-    v.booked.push([today, end > today ? end : tomorrow]);
+    const end = v.booked.filter(b => b[0] <= today && b[1] >= today).reduce((m, b) => b[1] > m ? b[1] : m, today);
+    v.booked.push([today, end]);
   });
   return { ok: true, updated: new Date().toISOString(), vehicles: vehicles };
 }
@@ -373,7 +373,7 @@ function clash_(vehicle, from, to, exceptRef) {
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
   const hit = rows.find(r => r[c['Vehicle'] - 1] === vehicle && r[c['Reference'] - 1] !== exceptRef &&
     BLOCKING.indexOf(r[c['Status'] - 1]) >= 0 &&
-    from < day_(r[c['Return'] - 1]) && to > day_(r[c['Pick-up'] - 1]));
+    from <= day_(r[c['Return'] - 1]) && to >= day_(r[c['Pick-up'] - 1]));  // return day counts: the car leaves and comes back at the same time
   return hit ? hit[c['Reference'] - 1] + ', ' + day_(hit[c['Pick-up'] - 1]) + ' to ' + day_(hit[c['Return'] - 1]) : '';
 }
 
