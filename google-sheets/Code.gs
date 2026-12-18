@@ -158,7 +158,7 @@ function emailOwner_(b, blob) {
       ${row('Amount to check', '₱' + RESERVATION_FEE.toLocaleString() + ' via ' + b['Paid via'])}
       ${row('Reference no.', b['Payment ref'] || '(none typed)')}
       ${row('Customer', b['Name'])}
-      ${row('Vehicle', b['Vehicle'] + ' (' + b['Rental type'] + ')')}
+      ${row('Vehicle', b['Vehicle'] + ' · ' + b['Rental type'])}
       ${row('Dates', fmt_(b['Pick-up']) + ' to ' + fmt_(b['Return']))}
       ${row(b['Get the car'], b['Location / address'])}
       ${row('Estimated total', '₱' + Number(b['Total'] || 0).toLocaleString())}
@@ -255,11 +255,11 @@ function emailCustomer_(b, approved) {
     `Hi ${first},`, '',
     `We received your ₱${RESERVATION_FEE.toLocaleString()} reservation payment. Your ${BUSINESS} booking is confirmed! 🚗`, '',
     `Reference: ${b['Reference']}`,
-    `Vehicle: ${b['Vehicle']} (${b['Rental type']})`,
+    `Vehicle: ${b['Vehicle']} · ${b['Rental type']}`,
     `Dates: ${fmt_(b['Pick-up'])} to ${fmt_(b['Return'])}`,
     `${b['Get the car']}: ${b['Location / address']}`,
     `Estimated total: ₱${Number(b['Total'] || 0).toLocaleString()} (₱${RESERVATION_FEE.toLocaleString()} already paid)`, '',
-    `Our team will ${b['Contact via'] ? 'message you on ' + b['Contact via'] : 'call or message you'} shortly to arrange your car. Please have your driver's license and two valid IDs ready.`, '',
+    `Our team will ${reachText_(b)} shortly to arrange your car. Please have your driver's license and two valid IDs ready.`, '',
     `Questions? Viber us at ${VIBER}.`, '', 'Salamat!', BUSINESS
   ] : [
     `Hi ${first},`, '',
@@ -378,6 +378,15 @@ function clash_(vehicle, from, to, exceptRef) {
 }
 
 // ---------- Helpers ----------
+
+/** "call or text you at 0917…", "message you on Viber at 0917…", "message you on Facebook/Messenger" */
+function reachText_(b) {
+  const via = String(b['Contact via'] || ''), detail = String(b['Contact detail'] || b['Mobile'] || '').trim();
+  if (/call|text/i.test(via)) return 'call or text you at ' + detail;
+  if (/facebook|messenger/i.test(via)) return 'message you on Facebook/Messenger';
+  if (via) return 'message you on ' + via + (detail ? ' at ' + detail : '');
+  return 'call or message you';
+}
 
 function getSheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
