@@ -166,7 +166,7 @@ function emailOwner_(b, blob) {
     <p style="margin:0 0 8px">
       ${btn(link('review'), 'Review payment: Approve or Decline →', '#10233F')}
     </p>
-    <p style="margin:0 0 8px;color:#6B7280;font-size:12px">Opens a page with the Approve and Decline buttons. Once you decide, the buttons are gone and the page only shows the result.</p>
+    <p style="margin:0 0 8px;color:#6B7280;font-size:12px">Opens a page with the Approve and Decline buttons. After you decide, this same button only shows the result, so you can't approve twice.</p>
     <h3 style="margin:20px 0 8px">Contact ${esc_(String(b['Name']).split(' ')[0])}${via ? ' (prefers ' + esc_(via) + ')' : ''}</h3>
     <p style="margin:0">
       ${fbLink ? btn(esc_(fbLink), 'Facebook / Messenger', '#1877F2') : ''}
@@ -242,13 +242,11 @@ function confirmDecision(action, ref, t) {
       }
       writeRow_(sheet, row, { 'Status': 'Booked', 'Paid': RESERVATION_FEE, 'Customer notified': now });
       emailCustomer_(b, true);
-      emailOwnerDone_(b, true, now);
       return { title: 'Approved ✓', color: '#1E6B3A',
         message: `${esc_(ref)} is now Booked. The dates are blocked on the website and in the calendar, and ${esc_(b['Name'])} was emailed.<br><br>Next: contact them to arrange the ${esc_(String(b['Get the car']).toLowerCase())}.` };
     }
     writeRow_(sheet, row, { 'Status': 'Not paid', 'Customer notified': now });
     emailCustomer_(b, false);
-    emailOwnerDone_(b, false, now);
     return { title: 'Declined', color: '#A12A2A',
       message: `${esc_(ref)} was declined and ${esc_(b['Name'])} was asked to send a valid receipt. The dates stay open on the website.` };
   } finally {
