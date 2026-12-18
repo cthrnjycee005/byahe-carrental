@@ -33,7 +33,7 @@ Sent when the customer clicks **Book now**.
 {
   "ref": "BYD-T44WFE",
   "name": "Juan Dela Cruz", "phone": "0917 123 4567", "email": "juan@email.com",
-  "contactVia": "Viber", "fbName": "Juan DC",
+  "contactVia": "Messenger", "contactDetail": "https://www.facebook.com/juan.dc",
   "vehicle": "Toyota Fortuner", "rentalType": "Self-Drive",
   "pickup": "2026-12-19", "return": "2026-12-22", "days": 3,
   "method": "Pick-up", "location": "Byahe Hub, Makati (Chino Roces)",
@@ -42,7 +42,8 @@ Sent when the customer clicks **Book now**.
   "source": "https://cthrnjycee005.github.io/byahe-carrental/"
 }
 ```
-- `contactVia`: `Viber`, `WhatsApp`, `Messenger` or `Call or text`. `fbName` may be empty.
+- `contactVia`: `Viber`, `WhatsApp`, `Messenger` or `Call or text`.
+- `contactDetail` (always filled): the Viber, WhatsApp or call/text number, or for Messenger the customer's Facebook profile link. Use it for the owner's contact buttons, e.g. `viber://chat?number=%2B639171234567`, `https://wa.me/639171234567`, or the Facebook link itself.
 - Money fields are display text; strip everything but digits to get numbers.
 - Reply with any 2xx. Suggested: save a row with status **Awaiting payment**.
 

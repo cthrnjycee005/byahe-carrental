@@ -778,10 +778,11 @@ html.dark .text-slate-700{color:#C3CCD9}
             </select>
           </label>
           <label class="block">
-            <span class="mb-1.5 block text-sm font-semibold">Facebook name <span class="font-normal text-slate-400">(optional)</span></span>
-            <input id="bFb" type="text" class="field" placeholder="So we can find you on Messenger" autocomplete="off">
+            <span id="bReachLbl" class="mb-1.5 block text-sm font-semibold">Viber number</span>
+            <input id="bReach" type="tel" class="field" placeholder="Put your Viber number" autocomplete="tel" required>
           </label>
         </div>
+        <p id="bReachTip" class="-mt-2 hidden text-xs text-slate-500">On Facebook, open your profile, tap <b>•••</b> then <b>Copy link</b>, and paste it here.</p>
         <p id="bErr" class="hidden rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700"></p>
       </div>
 
@@ -1538,6 +1539,29 @@ function openBooking(id) {
   syncBooking(); openModal('bookModal');
 }
 $('bCarChange').addEventListener('click', () => { showCarPicker(true); $('bCar').focus(); });
+/* the field beside "Best way to reach you" changes with the choice */
+const REACH = {
+  'Viber':        { label: 'Viber number',            ph: 'Put your Viber number, e.g. 0917 123 4567', type: 'tel' },
+  'WhatsApp':     { label: 'WhatsApp number',         ph: 'Put your WhatsApp number, e.g. 0917 123 4567', type: 'tel' },
+  'Messenger':    { label: 'Messenger link',          ph: 'facebook.com/your.name', type: 'url' },
+  'Call or text': { label: 'Number to call or text',  ph: 'Put your number, e.g. 0917 123 4567', type: 'tel' }
+};
+let reachAuto = true;   // still showing the number copied from "Mobile number"
+function syncReach() {
+  const r = REACH[$('bContact').value], isLink = r.type === 'url', el = $('bReach');
+  $('bReachLbl').textContent = r.label;
+  el.placeholder = r.ph;
+  el.type = isLink ? 'url' : 'tel';
+  el.inputMode = isLink ? 'url' : 'tel';
+  el.autocomplete = isLink ? 'url' : 'tel';
+  $('bReachTip').classList.toggle('hidden', !isLink);
+  if (isLink) { if (reachAuto || /^[\d\s+()-]*$/.test(el.value)) el.value = ''; reachAuto = false; }
+  else if (reachAuto || !el.value || !/^[\d\s+()-]*$/.test(el.value)) { el.value = $('bPhone').value; reachAuto = true; }
+}
+$('bContact').addEventListener('change', syncReach);
+$('bPhone').addEventListener('input', () => { if (reachAuto && REACH[$('bContact').value].type === 'tel') $('bReach').value = $('bPhone').value; });
+$('bReach').addEventListener('input', () => { reachAuto = false; });
+syncReach();
 $('bCar').addEventListener('change', () => bookCal.refresh());
 function days() {
   const s = $('bStart').value, e = $('bEnd').value;
@@ -1615,6 +1639,12 @@ $('bookForm').addEventListener('submit', e => {
   if (name.length < 2) return err('Please enter your full name.');
   if (!/^(\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}$/.test(phone.replace(/\s+/g,' ').trim())) return err('Please enter a valid PH mobile number, e.g. 0917 123 4567.');
   if (!/^\S+@\S+\.\S+$/.test(email)) return err('Please enter a valid email address.');
+  const via = $('bContact').value, reach = $('bReach').value.trim();
+  if (REACH[via].type === 'url') {
+    if (!/(facebook\.com|fb\.com|fb\.me|m\.me|messenger\.com)\/\S+/i.test(reach)) return err('Please paste your Facebook or Messenger link, e.g. facebook.com/your.name');
+  } else if (!/^(\+?63|0)9\d{2}[\s-]?\d{3}[\s-]?\d{4}$/.test(reach.replace(/\s+/g,' ').trim())) {
+    return err(`Please enter a valid ${REACH[via].label.toLowerCase()}, e.g. 0917 123 4567.`);
+  }
   const car = carById($('bCar').value);
   const mode = $('bModeDrv').checked ? 'driver' : 'self';
   const where = state.method === 'deliver' ? `Delivery to ${state.delivery.n}: ${$('bAddr').value.trim()}` : PICKUPS[+$('bLoc').value].name;
@@ -1635,11 +1665,12 @@ $('bookForm').addEventListener('submit', e => {
     location: where,
     dailyRate: $('sRate').textContent, driverFee: $('sDrv').textContent, deliveryFee: $('sDel').textContent,
     total: $('sTotal').textContent, deposit: $('sDep').textContent,
-    contactVia: $('bContact').value, fbName: $('bFb').value.trim(),
+    contactVia: via, contactDetail: reach,
     source: location.href.split('#')[0]
   });
-  showPayStep(ref, $('bContact').value);
-  $('bName').value = $('bPhone').value = $('bEmail').value = $('bAddr').value = $('bFb').value = '';
+  showPayStep(ref, via);
+  $('bName').value = $('bPhone').value = $('bEmail').value = $('bAddr').value = $('bReach').value = '';
+  reachAuto = true;
 });
 $('bAgain').addEventListener('click', () => openBooking(''));
 function bookedFor(car) {
