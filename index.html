@@ -774,7 +774,7 @@ html.dark .text-slate-700{color:#C3CCD9}
           <label class="block">
             <span class="mb-1.5 block text-sm font-semibold">Best way to reach you</span>
             <select id="bContact" class="field">
-              <option>Viber</option><option>WhatsApp</option><option>Messenger</option><option>Call or text</option>
+              <option>Viber</option><option>WhatsApp</option><option>Facebook/Messenger</option><option>Call or text</option>
             </select>
           </label>
           <label class="block">
@@ -1543,7 +1543,7 @@ $('bCarChange').addEventListener('click', () => { showCarPicker(true); $('bCar')
 const REACH = {
   'Viber':        { label: 'Viber number',            ph: 'Put your Viber number, e.g. 0917 123 4567', type: 'tel' },
   'WhatsApp':     { label: 'WhatsApp number',         ph: 'Put your WhatsApp number, e.g. 0917 123 4567', type: 'tel' },
-  'Messenger':    { label: 'Messenger link',          ph: 'facebook.com/your.name', type: 'url' },
+  'Facebook/Messenger': { label: 'Facebook/Messenger link', ph: 'facebook.com/yourname', type: 'url' },
   'Call or text': { label: 'Number to call or text',  ph: 'Put your number, e.g. 0917 123 4567', type: 'tel' }
 };
 let reachAuto = true;   // still showing the number copied from "Mobile number"
