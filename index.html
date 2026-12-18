@@ -477,8 +477,8 @@ html.dark .text-slate-700{color:#C3CCD9}
       <li class="reveal relative border-t border-slate-300 pt-6 md:pt-8" style="transition-delay:100ms">
         <span class="absolute -top-[8px] left-0 h-4 w-4 rounded-full border-4 border-white bg-gold ring-1 ring-slate-300"></span>
         <i data-lucide="file-check-2" class="h-7 w-7"></i>
-        <h3 class="mt-3 text-2xl font-extrabold tracking-tight md:mt-5">Send your documents</h3>
-        <p class="mt-2 max-w-sm text-slate-600">We confirm availability within 30 minutes, then you send your license and IDs through Viber or email.</p>
+        <h3 class="mt-3 text-2xl font-extrabold tracking-tight md:mt-5">Reserve with GCash</h3>
+        <p class="mt-2 max-w-sm text-slate-600">Pay the ₱1,000 reservation fee by GCash or Maya and upload the receipt. Once we approve it, the car is yours and we message you to arrange it.</p>
       </li>
       <li class="reveal relative border-t border-slate-300 pt-6 md:pt-8" style="transition-delay:200ms">
         <span class="absolute -top-[8px] left-0 h-4 w-4 rounded-full border-4 border-white bg-gold ring-1 ring-slate-300"></span>
@@ -770,6 +770,18 @@ html.dark .text-slate-700{color:#C3CCD9}
           <span class="mb-1.5 block text-sm font-semibold">Email</span>
           <input id="bEmail" type="email" class="field" placeholder="juan@email.com" autocomplete="email" required>
         </label>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-semibold">Best way to reach you</span>
+            <select id="bContact" class="field">
+              <option>Viber</option><option>WhatsApp</option><option>Messenger</option><option>Call or text</option>
+            </select>
+          </label>
+          <label class="block">
+            <span class="mb-1.5 block text-sm font-semibold">Facebook name <span class="font-normal text-slate-400">(optional)</span></span>
+            <input id="bFb" type="text" class="field" placeholder="So we can find you on Messenger" autocomplete="off">
+          </label>
+        </div>
         <p id="bErr" class="hidden rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700"></p>
       </div>
 
@@ -792,27 +804,61 @@ html.dark .text-slate-700{color:#C3CCD9}
           <div id="sDepRow" class="flex justify-between text-xs"><dt class="text-slate-500">Refundable security deposit</dt><dd id="sDep" class="font-semibold text-slate-600"></dd></div>
         </dl>
         <button class="mt-6 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white shadow-lg shadow-ink/15 transition hover:bg-brand-dark">
-          <i data-lucide="send" class="h-4 w-4"></i> Request booking
+          <i data-lucide="send" class="h-4 w-4"></i> Book now
         </button>
-        <p class="mt-3 text-center text-xs text-slate-500">No payment now. We confirm availability first.</p>
+        <p class="mt-3 text-center text-xs text-slate-500">Next: pay a ₱1,000 reservation fee by GCash or Maya. It's deducted from your total.</p>
       </aside>
     </form>
 
-    <div id="bDone" class="hidden overflow-y-auto p-8 text-center sm:p-12">
-      <span class="mx-auto grid h-20 w-20 place-items-center rounded-full bg-emerald-100 text-emerald-600"><i data-lucide="check" class="h-10 w-10"></i></span>
-      <h4 class="mt-6 text-2xl font-extrabold tracking-tight">Booking request received</h4>
-      <p class="mx-auto mt-2 max-w-md text-slate-600">Salamat, <span id="cName" class="font-semibold text-ink"></span>! We'll confirm availability by SMS and email within 30 minutes.</p>
-      <div class="mx-auto mt-8 max-w-md rounded-2xl border border-slate-200 p-5 text-left text-sm">
+    <div id="bDone" class="hidden overflow-y-auto p-6 text-center sm:p-10">
+      <span id="dIcon" class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF3DC] text-[#8A5A00]"><i data-lucide="wallet" class="h-8 w-8"></i></span>
+      <h4 id="dHead" class="mt-5 text-2xl font-extrabold tracking-tight">One last step: reserve your car</h4>
+      <p id="dSub" class="mx-auto mt-2 max-w-md text-slate-600">Salamat, <span id="cName" class="font-semibold text-ink"></span>! Pay the <b>₱1,000</b> reservation fee to hold your car. It's deducted from your total.</p>
+      <div class="mx-auto mt-6 max-w-md rounded-2xl border border-slate-200 p-5 text-left text-sm">
         <div class="flex justify-between border-b border-dashed border-slate-200 pb-3">
           <span class="text-slate-500">Reference no.</span><span id="cRef" class="font-mono font-bold"></span>
         </div>
         <dl id="cList" class="space-y-2 pt-3"></dl>
       </div>
+
+      <div id="payBox" class="mx-auto mt-4 max-w-md rounded-2xl border border-slate-200 p-5 text-left">
+        <p class="text-sm font-extrabold">1. Send ₱1,000 to</p>
+        <div class="mt-3 grid grid-cols-2 gap-2">
+          <label class="cursor-pointer"><input type="radio" name="pMeth" value="GCash" class="peer sr-only" checked><span class="opt flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-bold text-slate-600 transition peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand">GCash</span></label>
+          <label class="cursor-pointer"><input type="radio" name="pMeth" value="Maya" class="peer sr-only"><span class="opt flex h-11 items-center justify-center rounded-xl border border-slate-200 text-sm font-bold text-slate-600 transition peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand">Maya</span></label>
+        </div>
+        <div class="mt-3 flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-4 py-3">
+          <div class="min-w-0"><p id="pName" class="text-xs font-semibold text-slate-500"></p><p id="pNum" class="font-mono text-lg font-extrabold tracking-wide"></p></div>
+          <button type="button" id="pCopy" class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-xs font-bold transition hover:border-brand hover:text-brand"><i data-lucide="copy" class="h-3.5 w-3.5"></i><span>Copy</span></button>
+        </div>
+        <p class="mt-5 text-sm font-extrabold">2. Send us the receipt</p>
+        <label class="mt-3 block">
+          <span class="mb-1.5 block text-sm font-semibold">Reference number</span>
+          <input id="pRef" type="text" inputmode="numeric" class="field" placeholder="From your GCash or Maya receipt" autocomplete="off">
+        </label>
+        <label class="mt-3 block cursor-pointer">
+          <span class="mb-1.5 block text-sm font-semibold">Screenshot of the receipt</span>
+          <span id="pDrop" class="flex min-h-[88px] items-center justify-center gap-3 rounded-xl border-2 border-dashed border-slate-200 p-3 text-sm font-semibold text-slate-500 transition hover:border-brand hover:text-brand">
+            <img id="pPrev" alt="Receipt preview" class="hidden h-20 w-auto rounded-lg object-cover">
+            <span id="pDropTxt" class="inline-flex items-center gap-2"><i data-lucide="upload" class="h-4 w-4"></i> Tap to upload</span>
+          </span>
+          <input id="pFile" type="file" accept="image/*" class="sr-only">
+        </label>
+        <p id="pErr" class="mt-3 hidden rounded-xl bg-red-50 p-3 text-sm font-semibold text-red-700"></p>
+        <button type="button" id="pSend" class="mt-4 flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-brand font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"><i data-lucide="send" class="h-4 w-4"></i> Send payment proof</button>
+        <p class="mt-3 text-center text-xs text-slate-500">Please pay within 24 hours, or the booking is cancelled and the dates open up again.</p>
+      </div>
+
+      <div id="paySent" class="mx-auto mt-4 hidden max-w-md rounded-2xl bg-emerald-50 p-5 text-left text-sm text-emerald-900">
+        <p class="flex items-center gap-2 font-extrabold"><i data-lucide="circle-check" class="h-5 w-5"></i> Payment sent</p>
+        <p class="mt-1.5">We're checking it now. Once it's approved you'll get an email, and our team will reach you on <b id="pVia">Viber</b> to arrange your car.</p>
+      </div>
+
       <p class="mx-auto mt-4 max-w-md text-sm text-slate-600">Questions? Message us on <a href="viber://chat?number=%2B639175550142" class="font-bold text-ink underline underline-offset-4">Viber</a> at +63 917 555 0142.</p>
       <p id="bSaveNote" class="mx-auto mt-2 max-w-md text-xs text-slate-500">Demo only: no booking was actually sent.</p>
-      <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <div class="mt-6 flex flex-wrap justify-center gap-3">
         <button data-close class="h-12 rounded-xl border border-slate-200 px-6 font-bold transition hover:bg-slate-50">Back to site</button>
-        <button id="bAgain" class="h-12 rounded-xl bg-brand px-6 font-bold text-white transition hover:bg-brand-dark">Book another car</button>
+        <button id="bAgain" class="h-12 rounded-xl border border-slate-200 px-6 font-bold transition hover:bg-slate-50">Book another car</button>
       </div>
     </div>
   </div>
@@ -822,8 +868,16 @@ html.dark .text-slate-700{color:#C3CCD9}
 <script>
 {
 /* ================= DATA ================= */
-/* ===== Google Sheets: paste your Apps Script web app URL between the quotes (see google-sheets/SETUP.md) ===== */
-const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzHmSfetmoqqEUXDaPFgosaUrRsKY2ifLXIsCcutW5WWphApjPBgczVC6R8G-7q-3xz/exec';
+/* ===== n8n: paste your n8n webhook base URL between the quotes, e.g. 'https://your-name.app.n8n.cloud/webhook'.
+   Leave it empty and the site runs as a demo (nothing is sent). The endpoints it calls are listed in N8N-API.md. ===== */
+const N8N_URL = '';
+const api = path => N8N_URL.replace(/\/+$/, '') + '/' + path;
+/* ===== Where customers send the reservation fee. Change to the owner's real accounts. ===== */
+const RESERVATION_FEE = 1000;
+const PAY_TO = {
+  GCash: { name: 'BYAHE DRIVE', number: '0917 555 0142' },
+  Maya:  { name: 'BYAHE DRIVE', number: '0917 555 0142' }
+};
 /* Booked dates per car, from the Google Sheet (Confirmed and Ongoing bookings). null until loaded. */
 let AVAIL = null;
 const DRIVER_FEE = 1000;
@@ -927,6 +981,8 @@ const ICONS = {
   'info':'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
   'circle-help':'<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
   'circle-check':'<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  'copy':'<rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  'upload':'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
   'circle-x':'<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6"/><path d="m9 9 6 6"/>',
   'badge-check':'<path d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z"/><path d="m9 12 2 2 4-4"/>',
   'list-checks':'<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>',
@@ -1270,7 +1326,7 @@ const FAQ = [
   ['What happens if I return the car late?', 'There\'s a 1-hour grace period. After that we charge ₱300 per hour, up to the full daily rate. Let us know early if your plans change and we\'ll extend the booking if the car is free.'],
   ['What is the fuel policy?', 'Return the car with the same fuel level you received it with. If it comes back lower, we add the cost of the missing fuel plus a ₱300 refuelling fee.'],
   ['What if I get into an accident or the car breaks down?', 'Make sure everyone is safe, then call our 24/7 roadside line. Every car has comprehensive insurance; for covered damage you only pay the insurer\'s participation fee, which we deduct from your deposit.'],
-  ['How do I reserve, and how can I pay?', 'Send a booking request and we confirm availability within 30 minutes. A ₱1,000 reservation fee holds the car and is deducted from your total. We accept GCash, Maya, bank transfer and cash.'],
+  ['How do I reserve, and how can I pay?', 'Pick your car and dates, then pay the ₱1,000 reservation fee by GCash or Maya and upload the receipt. Once we approve it, the car is yours. The fee is deducted from your total, and the rest is paid at pick-up by GCash, Maya, bank transfer or cash.'],
   ['Do you have child seats?', 'Yes, on request for ₱300 per day. Just tell our team when we confirm your booking.']
 ];
 $('faqList').innerHTML = FAQ.map(([q,a],i) => `
@@ -1579,15 +1635,13 @@ $('bookForm').addEventListener('submit', e => {
     location: where,
     dailyRate: $('sRate').textContent, driverFee: $('sDrv').textContent, deliveryFee: $('sDel').textContent,
     total: $('sTotal').textContent, deposit: $('sDep').textContent,
+    contactVia: $('bContact').value, fbName: $('bFb').value.trim(),
     source: location.href.split('#')[0]
   });
-  $('bookForm').classList.add('hidden'); $('bDone').classList.remove('hidden');
-  $('bTitle').textContent = 'Booking confirmed';
-  icons();
-  $('bName').value = $('bPhone').value = $('bEmail').value = $('bAddr').value = '';
+  showPayStep(ref, $('bContact').value);
+  $('bName').value = $('bPhone').value = $('bEmail').value = $('bAddr').value = $('bFb').value = '';
 });
 $('bAgain').addEventListener('click', () => openBooking(''));
-/* saves the request as a new row in the owner's Google Sheet */
 function bookedFor(car) {
   const v = car && AVAIL && AVAIL[car.name];
   return v ? v.booked : [];
@@ -1599,22 +1653,122 @@ function carStatus(car) {
 function clashFor(car, s, e) {
   return bookedFor(car).find(([a, b]) => s < b && e > a) || null;
 }
+/* Booked dates come from n8n: GET byahe-availability */
 function loadAvailability() {
-  if (!SHEETS_URL) return;
-  fetch(SHEETS_URL + '?action=availability')
+  if (!N8N_URL) return;
+  fetch(api('byahe-availability'))
     .then(r => r.json())
     .then(d => { if (d && d.vehicles) { AVAIL = d.vehicles; if ($('bCar').options.length) calc(); bookCal.refresh(); } })
     .catch(() => {});
 }
 loadAvailability();
+/* Sends JSON to an n8n webhook and returns its reply (or null). */
+function postJSON(path, data) {
+  return fetch(api(path), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(t => { try { return JSON.parse(t); } catch (e) { return {}; } });
+}
+let bookingSent = Promise.resolve();
 function sendToSheets(data) {
   const note = $('bSaveNote');
-  if (!SHEETS_URL) { note.textContent = 'Demo only: no booking was actually sent.'; return; }
-  note.textContent = 'Saving your request…';
-  fetch(SHEETS_URL, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(data) })
-    .then(() => { note.textContent = 'Your request has been sent to our team.'; })
-    .catch(() => { note.textContent = "We couldn't send your request. Please message us on Viber at +63 917 555 0142."; });
+  if (!N8N_URL) { note.textContent = 'Demo only: no booking was actually sent.'; return; }
+  note.textContent = 'Saving your booking…';
+  bookingSent = postJSON('byahe-booking', data)
+    .then(() => { note.textContent = ''; })
+    .catch(() => { note.textContent = "We couldn't save your booking. Please message us on Viber at +63 917 555 0142."; throw new Error('booking'); });
 }
+
+/* Step 2: reservation fee */
+let payRef = '', payImg = '';
+function showPayStep(ref, via) {
+  payRef = ref; payImg = '';
+  $('bookForm').classList.add('hidden'); $('bDone').classList.remove('hidden');
+  $('bTitle').textContent = 'Reserve your car';
+  $('payBox').classList.remove('hidden'); $('paySent').classList.add('hidden');
+  $('dIcon').className = 'mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF3DC] text-[#8A5A00]';
+  $('dIcon').innerHTML = '<i data-lucide="wallet" class="h-8 w-8"></i>';
+  $('dHead').textContent = 'One last step: reserve your car';
+  $('dSub').innerHTML = `Salamat, <span id="cName" class="font-semibold text-ink">${esc($('cName').textContent)}</span>! Pay the <b>${peso(RESERVATION_FEE)}</b> reservation fee to hold your car. It's deducted from your total.`;
+  $('pVia').textContent = via || 'Viber';
+  $('pRef').value = ''; $('pFile').value = ''; $('pPrev').classList.add('hidden'); $('pDropTxt').style.display = '';
+  $('pErr').classList.add('hidden'); $('pSend').disabled = false;
+  showPayTo(); icons();
+}
+function payMethod() { return document.querySelector('input[name="pMeth"]:checked').value; }
+function showPayTo() {
+  const a = PAY_TO[payMethod()];
+  $('pName').textContent = `${payMethod()} · ${a.name}`;
+  $('pNum').textContent = a.number;
+}
+document.querySelectorAll('input[name="pMeth"]').forEach(r => r.addEventListener('change', showPayTo));
+$('pCopy').addEventListener('click', () => {
+  const t = $('pNum').textContent.replace(/\s/g, ''), lbl = $('pCopy').querySelector('span');
+  const ok = () => { lbl.textContent = 'Copied'; setTimeout(() => { lbl.textContent = 'Copy'; }, 1500); };
+  try { navigator.clipboard.writeText(t).then(ok, () => {}); } catch (e) {}
+});
+/* shrink the photo so it uploads fast on mobile data */
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); rej(new Error('image')); };
+    img.src = url;
+  });
+}
+$('pFile').addEventListener('change', () => {
+  const f = $('pFile').files[0];
+  $('pErr').classList.add('hidden');
+  if (!f) return;
+  if (!/^image\//.test(f.type)) { payImg = ''; return payErr('Please choose a photo or screenshot of the receipt.'); }
+  shrink(f).then(d => {
+    payImg = d; $('pPrev').src = d; $('pPrev').classList.remove('hidden'); $('pDropTxt').style.display = 'none';
+  }).catch(() => { payImg = ''; payErr("We couldn't open that photo. Please try another screenshot."); });
+});
+function payErr(msg) { $('pErr').textContent = msg; $('pErr').classList.remove('hidden'); }
+$('pSend').addEventListener('click', () => {
+  const r = $('pRef').value.trim();
+  if (r.replace(/\D/g, '').length < 6) return payErr('Please type the reference number from your receipt.');
+  if (!payImg) return payErr('Please upload a screenshot of the receipt.');
+  const done = () => {
+    $('payBox').classList.add('hidden'); $('paySent').classList.remove('hidden');
+    $('dIcon').className = 'mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-600';
+    $('dIcon').innerHTML = '<i data-lucide="check" class="h-8 w-8"></i>';
+    $('dHead').textContent = 'Payment sent!';
+    $('dSub').innerHTML = `Salamat, <span class="font-semibold text-ink">${esc($('cName').textContent)}</span>! We got your receipt for booking <b>${esc(payRef)}</b>.`;
+    $('bTitle').textContent = 'Payment sent';
+    icons();
+  };
+  if (!N8N_URL) { $('bSaveNote').textContent = 'Demo only: no payment proof was actually sent.'; return done(); }
+  $('pSend').disabled = true; $('pSend').lastChild.textContent = ' Sending…';
+  bookingSent.catch(() => {})
+    .then(() => postJSON('byahe-payment', { ref: payRef, method: payMethod(), payRef: r, amount: RESERVATION_FEE, image: payImg }))
+    .then(res => { if (res && res.ok === false) throw new Error(res.error || 'failed'); $('bSaveNote').textContent = ''; done(); })
+    .catch(e => {
+      $('pSend').disabled = false; $('pSend').lastChild.textContent = ' Send payment proof';
+      payErr(e && e.message && !/HTTP|fetch|Failed/i.test(e.message) ? e.message : "We couldn't send it. Check your connection and try again, or send the receipt on Viber at +63 917 555 0142.");
+    });
+});
+/* ?pay=BYD-XXXX opens the payment step for an existing booking (link in the "please re-send" email). */
+(() => {
+  const ref = new URLSearchParams(location.search).get('pay');
+  if (!ref || !/^BYD-[A-Z0-9]{4,10}$/i.test(ref)) return;
+  $('cName').textContent = 'po'; $('cRef').textContent = ref.toUpperCase(); $('cList').innerHTML = '';
+  showPayStep(ref.toUpperCase(), 'Viber');
+  $('bSaveNote').textContent = N8N_URL ? '' : 'Demo only: no payment proof will be sent.';
+  openModal('bookModal');
+  if (N8N_URL) fetch(api('byahe-booking-status') + '?ref=' + encodeURIComponent(ref))
+    .then(r => r.json()).then(b => {
+      if (!b || !b.vehicle) return;
+      $('cList').innerHTML = [['Vehicle', b.vehicle], ['Pick-up', fmtDate(b.pickup)], ['Return', fmtDate(b.return)]]
+        .map(([k, v]) => `<div class="flex justify-between gap-4"><dt class="shrink-0 text-slate-500">${k}</dt><dd class="text-right font-semibold">${esc(v)}</dd></div>`).join('');
+      if (b.status && !/awaiting|declined/i.test(b.status)) { $('payBox').classList.add('hidden'); $('dSub').textContent = `This booking is ${String(b.status).toLowerCase()}.`; }
+    }).catch(() => {});
+})();
 
 /* ================= CHAT ================= */
 const MENU = [
@@ -1665,8 +1819,8 @@ const INTENTS = [
   [/(foreign|foreigner|international|balikbayan|ofw|abroad)/i, () => `Foreign licenses are accepted for the first <b>90 days</b> after arrival, together with your passport. After 90 days you'll need a Philippine license, or you can book with a driver.`],
   [/(require|kailangan|license|lisensya|\bid\b|ids|document|docs|dalhin)/i, () => `For self-drive:<br>• Valid driver's license (2+ years)<br>• Two valid government IDs<br>• Refundable security deposit<br>• Proof of billing<br><br>With a driver, just one valid ID.` + act('reqs','See details','list-checks')],
   [/(deposit|security)/i, () => `The refundable deposit is ${peso(5000)} for sedans and MPVs, ${peso(10000)} for the Fortuner and ${peso(15000)} for the Hiace. It's returned within 3 days after a damage-free return, and isn't needed for chauffeured trips.`],
-  [/(reservation|downpayment|down payment|\bdp\b|advance)/i, () => `After we confirm the car, a <b>${peso(1000)} reservation fee</b> holds it for you. It's deducted from your total. The rest is paid at pick-up.`],
-  [/(gcash|maya|bank|card|cash|bayad|pay|credit|debit)/i, () => `We accept <b>GCash, Maya, bank transfer and cash</b>. Credit and debit cards work through a payment link (3% fee). Nothing to pay until we confirm availability.`],
+  [/(reservation|downpayment|down payment|\bdp\b|advance)/i, () => `When you book, pay the <b>${peso(1000)} reservation fee</b> by GCash or Maya and upload the receipt. Once we approve it, the car is yours. It's deducted from your total, and the rest is paid at pick-up.`],
+  [/(gcash|maya|bank|card|cash|bayad|pay|credit|debit)/i, () => `We accept <b>GCash, Maya, bank transfer and cash</b>. The ₱1,000 reservation fee is paid by GCash or Maya when you book; the rest is paid at pick-up. Credit and debit cards work through a payment link (3% fee).`],
   [/(receipt|invoice|official receipt|bir|company|corporate|business)/i, () => `Yes, we issue <b>official receipts</b> for companies, and we do corporate and long-term rentals. Message us your company details for a quote.`],
   [/(same.?day|today|ngayon|\bnow\b|urgent|asap|mamaya)/i, () => `Same-day bookings are possible if a car is free. The fastest way is to message us on ${VIBER}, and we'll check right away.`],
   [/(group|grupo|barkada|ilan|how many|pax|passengers|seats|upuan|fits my group|kasya|family|pamilya)/i, () => `Here's what fits:<br>• <b>1 to 4 people</b>: Vios (Silver or Black)<br>• <b>5 to 7</b>: Xpander, Innova or Fortuner<br>• <b>8 to 14</b>: Hiace GL Grandia<br><br>For long drives with luggage, the Innova and Fortuner are the most comfortable.` + act('hiace','See the Hiace','car-front')],
