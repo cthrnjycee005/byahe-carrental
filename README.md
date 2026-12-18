@@ -10,4 +10,4 @@ Car rental website for Byahe Drive, Makati. Self-drive or with driver, airport d
 - Chat helper that answers common customer questions
 
 ## Payment QR codes
-Save the owner's "Receive money" QR from the GCash and Maya apps as `img/pay/gcash-qr.png` and `img/pay/maya-qr.png`. Until a picture is there, the payment step shows the account number from `PAY_TO` in `index.html` instead.
+Save the owner's "Receive money" QR from the GCash and Maya apps as `img/pay/gcash-qr.png` and `img/pay/maya-qr.png`. The files there now are SAMPLE codes that only scan as text. Until a picture is there, the payment step shows the account number from `PAY_TO` in `index.html` instead.
