@@ -814,7 +814,7 @@ html.dark .text-slate-700{color:#C3CCD9}
     <div id="bDone" class="hidden overflow-y-auto p-6 text-center sm:p-10">
       <span id="dIcon" class="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF3DC] text-[#8A5A00]"><i data-lucide="wallet" class="h-8 w-8"></i></span>
       <h4 id="dHead" class="mt-5 text-2xl font-extrabold tracking-tight">One last step: reserve your car</h4>
-      <p id="dSub" class="mx-auto mt-2 max-w-md text-slate-600">Salamat, <span id="cName" class="font-semibold text-ink"></span>! Pay the <b>₱1,000</b> reservation fee to hold your car. It's deducted from your total.</p>
+      <p id="pSub" class="mx-auto mt-2 max-w-md text-slate-600">Salamat, <span id="cName" class="font-semibold text-ink"></span>! Pay the <b>₱1,000</b> reservation fee to hold your car. It's deducted from your total.</p>
       <div class="mx-auto mt-6 max-w-md rounded-2xl border border-slate-200 p-5 text-left text-sm">
         <div class="flex justify-between border-b border-dashed border-slate-200 pb-3">
           <span class="text-slate-500">Reference no.</span><span id="cRef" class="font-mono font-bold"></span>
@@ -1728,7 +1728,7 @@ function showPayStep(ref, via) {
   $('dIcon').className = 'mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#FDF3DC] text-[#8A5A00]';
   $('dIcon').innerHTML = '<i data-lucide="wallet" class="h-8 w-8"></i>';
   $('dHead').textContent = 'One last step: reserve your car';
-  $('dSub').innerHTML = `Salamat, <span id="cName" class="font-semibold text-ink">${esc($('cName').textContent)}</span>! Pay the <b>${peso(RESERVATION_FEE)}</b> reservation fee to hold your car. It's deducted from your total.`;
+  $('pSub').innerHTML = `Salamat, <span id="cName" class="font-semibold text-ink">${esc($('cName').textContent)}</span>! Pay the <b>${peso(RESERVATION_FEE)}</b> reservation fee to hold your car. It's deducted from your total.`;
   $('pVia').textContent = via || 'Viber';
   $('pRef').value = ''; $('pFile').value = ''; $('pPrev').classList.add('hidden'); $('pDropTxt').style.display = '';
   $('pErr').classList.add('hidden'); $('pSend').disabled = false;
@@ -1793,7 +1793,7 @@ $('pSend').addEventListener('click', () => {
     $('dIcon').className = 'mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-100 text-emerald-600';
     $('dIcon').innerHTML = '<i data-lucide="check" class="h-8 w-8"></i>';
     $('dHead').textContent = 'Payment sent!';
-    $('dSub').innerHTML = `Salamat, <span class="font-semibold text-ink">${esc($('cName').textContent)}</span>! We got your receipt for booking <b>${esc(payRef)}</b>.`;
+    $('pSub').innerHTML = `Salamat, <span id="cName" class="font-semibold text-ink">${esc($('cName').textContent)}</span>! We got your receipt for booking <b>${esc(payRef)}</b>.`;
     $('bTitle').textContent = 'Payment sent';
     icons();
   };
@@ -1820,7 +1820,7 @@ $('pSend').addEventListener('click', () => {
       if (!b || !b.vehicle) return;
       $('cList').innerHTML = [['Vehicle', b.vehicle], ['Pick-up', fmtDate(b.pickup)], ['Return', fmtDate(b.return)]]
         .map(([k, v]) => `<div class="flex justify-between gap-4"><dt class="shrink-0 text-slate-500">${k}</dt><dd class="text-right font-semibold">${esc(v)}</dd></div>`).join('');
-      if (b.status && !/awaiting|declined/i.test(b.status)) { $('payBox').classList.add('hidden'); $('dSub').textContent = `This booking is ${String(b.status).toLowerCase()}.`; }
+      if (b.status && !/awaiting|declined/i.test(b.status)) { $('payBox').classList.add('hidden'); $('pSub').textContent = `This booking is ${String(b.status).toLowerCase()}.`; }
     }).catch(() => {});
 })();
 
