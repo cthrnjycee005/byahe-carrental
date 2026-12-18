@@ -167,6 +167,7 @@ function emailOwner_(b, blob) {
       ${btn(link('approve'), '✓ Approve payment', '#1E6B3A')}
       ${btn(link('decline'), '✕ Decline', '#A12A2A')}
     </p>
+    <p style="margin:0 0 8px;color:#6B7280;font-size:12px">Press only once. After you decide, a ✓ Approved or ✕ Declined note arrives right under this email, and the buttons stop working.</p>
     <h3 style="margin:20px 0 8px">Contact ${esc_(String(b['Name']).split(' ')[0])}${via ? ' (prefers ' + esc_(via) + ')' : ''}</h3>
     <p style="margin:0">
       ${fbLink ? btn(esc_(fbLink), 'Facebook / Messenger', '#1877F2') : ''}
@@ -181,7 +182,7 @@ function emailOwner_(b, blob) {
   </div>`;
   MailApp.sendEmail({
     to: NOTIFY_EMAIL,
-    subject: `Check payment ${b['Reference']}: ${b['Name']}, ${b['Vehicle']}`,
+    subject: ownerSubject_(b),
     htmlBody: html,
     inlineImages: { receipt: blob },
     body: `Payment sent for ${b['Reference']}. Approve: ${link('approve')}  Decline: ${link('decline')}`
@@ -236,16 +237,40 @@ function confirmDecision(action, ref, t) {
       }
       writeRow_(sheet, row, { 'Status': 'Booked', 'Paid': RESERVATION_FEE, 'Customer notified': now });
       emailCustomer_(b, true);
+      emailOwnerDone_(b, true, now);
       return { title: 'Approved ✓', color: '#1E6B3A',
         message: `${esc_(ref)} is now Booked. The dates are blocked on the website and in the calendar, and ${esc_(b['Name'])} was emailed.<br><br>Next: contact them to arrange the ${esc_(String(b['Get the car']).toLowerCase())}.` };
     }
     writeRow_(sheet, row, { 'Status': 'Not paid', 'Customer notified': now });
     emailCustomer_(b, false);
+    emailOwnerDone_(b, false, now);
     return { title: 'Declined', color: '#A12A2A',
       message: `${esc_(ref)} was declined and ${esc_(b['Name'])} was asked to send a valid receipt. The dates stay open on the website.` };
   } finally {
     lock.releaseLock();
   }
+}
+
+/** Same subject as the payment email, so Gmail puts it in the same conversation, right under it. */
+function ownerSubject_(b) {
+  return `Check payment ${b['Reference']}: ${b['Name']}, ${b['Vehicle']}`;
+}
+
+/** Tells the owner the payment email is done, so the old buttons don't confuse anyone. */
+function emailOwnerDone_(b, approved, when) {
+  const color = approved ? '#1E6B3A' : '#A12A2A';
+  const what = approved
+    ? `<b>✓ APPROVED</b> on ${esc_(when)}. ${esc_(b['Reference'])} is now <b>Booked</b>, the dates are blocked, and ${esc_(b['Name'])} was emailed.`
+    : `<b>✕ DECLINED</b> on ${esc_(when)}. ${esc_(b['Reference'])} is now <b>Not paid</b>, the dates stay open, and ${esc_(b['Name'])} was asked for a valid receipt.`;
+  MailApp.sendEmail({
+    to: NOTIFY_EMAIL,
+    subject: ownerSubject_(b),
+    name: 'Byahe Drive bookings',
+    htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px">
+      <div style="border-left:6px solid ${color};background:#F6F7F9;padding:14px 16px;border-radius:8px;color:#10233F;font-size:15px">${what}</div>
+      <p style="color:#4F5868;font-size:13px;margin-top:12px">This payment is done. You don't need the Approve / Decline buttons in the email above anymore.</p></div>`,
+    body: (approved ? 'APPROVED: ' : 'DECLINED: ') + b['Reference'] + ' on ' + when + '. This payment is done; no need to click the buttons above.'
+  });
 }
 
 function emailCustomer_(b, approved) {
