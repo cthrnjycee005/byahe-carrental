@@ -68,7 +68,7 @@ function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'availability') return reply_(availability_());
   if (p.action === 'booking') return reply_(publicBooking_(p.ref));
-  if (p.action === 'approve' || p.action === 'decline') return decide_(p.action, p.ref, p.t);
+  if (p.action === 'review' || p.action === 'approve' || p.action === 'decline') return review_(p.ref, p.t);
   return ContentService.createTextOutput(BUSINESS + ' booking endpoint is running.');
 }
 
@@ -164,10 +164,9 @@ function emailOwner_(b, blob) {
       ${row('Estimated total', '₱' + Number(b['Total'] || 0).toLocaleString())}
     </table>
     <p style="margin:0 0 8px">
-      ${btn(link('approve'), '✓ Approve payment', '#1E6B3A')}
-      ${btn(link('decline'), '✕ Decline', '#A12A2A')}
+      ${btn(link('review'), 'Review payment: Approve or Decline →', '#10233F')}
     </p>
-    <p style="margin:0 0 8px;color:#6B7280;font-size:12px">Press only once. After you decide, a ✓ Approved or ✕ Declined note arrives right under this email, and the buttons stop working.</p>
+    <p style="margin:0 0 8px;color:#6B7280;font-size:12px">Opens a page with the Approve and Decline buttons. Once you decide, the buttons are gone and the page only shows the result.</p>
     <h3 style="margin:20px 0 8px">Contact ${esc_(String(b['Name']).split(' ')[0])}${via ? ' (prefers ' + esc_(via) + ')' : ''}</h3>
     <p style="margin:0">
       ${fbLink ? btn(esc_(fbLink), 'Facebook / Messenger', '#1877F2') : ''}
@@ -185,33 +184,39 @@ function emailOwner_(b, blob) {
     subject: ownerSubject_(b),
     htmlBody: html,
     inlineImages: { receipt: blob },
-    body: `Payment sent for ${b['Reference']}. Approve: ${link('approve')}  Decline: ${link('decline')}`
+    body: `Payment sent for ${b['Reference']}. Review it here: ${link('review')}`
   });
 }
 
 // ---------- Approve / Decline ----------
 
 /** The email buttons open this page first, so a link checker can't approve anything by itself. */
-function decide_(action, ref, t) {
+/** The review page: Approve / Decline buttons while the payment is To check, only the result after. */
+function review_(ref, t) {
   ref = clean_(ref);
-  if (!ref || t !== token_(ref)) return page_('Link not valid', 'This approval link is wrong or incomplete.', '#A12A2A');
+  if (!ref || t !== token_(ref)) return page_('Link not valid', 'This link is wrong or incomplete.', '#A12A2A');
   const sheet = getSheet_();
   const row = findRow_(sheet, ref);
   if (!row) return page_('Booking not found', esc_(ref) + ' is no longer in the sheet.', '#A12A2A');
   const b = readRow_(sheet, row);
-  if (b['Status'] !== 'To check') {
-    return page_('Already handled', `${esc_(ref)} is <b>${esc_(b['Status'])}</b>. Nothing was changed.`, '#4F5868');
-  }
-  const approve = action === 'approve';
   const summary = `<b>${esc_(b['Name'])}</b> · ${esc_(b['Vehicle'])}<br>${esc_(fmt_(b['Pick-up']))} to ${esc_(fmt_(b['Return']))}<br>
-    ₱${RESERVATION_FEE.toLocaleString()} via ${esc_(b['Paid via'])} · ref ${esc_(b['Payment ref'])}<br>
-    <a href="${esc_(b['Receipt'])}" target="_blank" style="color:#1D4E89">Open the receipt</a>`;
-  const question = approve
-    ? 'Did this payment really come in? Approving blocks the dates on the website and emails the customer.'
-    : 'Declining asks the customer to send a valid receipt. The dates stay open.';
-  return page_(approve ? 'Approve this payment?' : 'Decline this payment?',
-    `${summary}<br><br>${question}`, approve ? '#1E6B3A' : '#A12A2A',
-    { action: action, ref: ref, t: t, label: approve ? '✓ Yes, approve' : '✕ Yes, decline', color: approve ? '#1E6B3A' : '#A12A2A' });
+    ₱${RESERVATION_FEE.toLocaleString()} via ${esc_(b['Paid via'])} · ref ${esc_(b['Payment ref'])}` +
+    (b['Receipt'] ? `<br><a href="${esc_(b['Receipt'])}" target="_blank" style="color:#1D4E89">Open the receipt</a>` : '');
+  if (b['Status'] !== 'To check') {
+    const done = { 'Booked': ['✓ Approved', '#1E6B3A', 'The dates are blocked and the customer was emailed.'],
+                   'Rented': ['✓ Approved', '#1E6B3A', 'The car is out with the customer now.'],
+                   'Returned': ['✓ Approved', '#1E6B3A', 'This rental is finished.'],
+                   'Not paid': ['✕ Declined', '#A12A2A', 'The dates stay open and the customer was asked for a valid receipt.'] }[b['Status']]
+               || [esc_(b['Status']), '#4F5868', 'Nothing to do here.'];
+    const when = b['Customer notified'] ? ' on ' + esc_(b['Customer notified'] instanceof Date ? Utilities.formatDate(b['Customer notified'], tz_(), 'MMM d, h:mm a') : b['Customer notified']) : '';
+    return page_(done[0], `${esc_(ref)} is <b>${esc_(b['Status'])}</b>${when}. ${done[2]}<br><br>${summary}`, done[1]);
+  }
+  return page_('Check this payment', `${summary}<br><br>Did the ₱${RESERVATION_FEE.toLocaleString()} really come in? Check your ${esc_(b['Paid via'] || 'GCash or Maya')} app first.<br>
+    <span style="color:#6B7280;font-size:13px">Approve blocks the dates and emails the customer. Decline keeps the dates open and asks them for a valid receipt.</span>`,
+    '#10233F', [
+      { action: 'approve', ref: ref, t: t, label: '✓ Approve payment', color: '#1E6B3A' },
+      { action: 'decline', ref: ref, t: t, label: '✕ Decline', color: '#A12A2A' }
+    ]);
 }
 
 /** Called from the confirm page's button. */
@@ -268,8 +273,8 @@ function emailOwnerDone_(b, approved, when) {
     name: 'Byahe Drive bookings',
     htmlBody: `<div style="font-family:Arial,sans-serif;max-width:560px">
       <div style="border-left:6px solid ${color};background:#F6F7F9;padding:14px 16px;border-radius:8px;color:#10233F;font-size:15px">${what}</div>
-      <p style="color:#4F5868;font-size:13px;margin-top:12px">This payment is done. You don't need the Approve / Decline buttons in the email above anymore.</p></div>`,
-    body: (approved ? 'APPROVED: ' : 'DECLINED: ') + b['Reference'] + ' on ' + when + '. This payment is done; no need to click the buttons above.'
+      <p style="color:#4F5868;font-size:13px;margin-top:12px">This payment is done. The review link above now only shows this result.</p></div>`,
+    body: (approved ? 'APPROVED: ' : 'DECLINED: ') + b['Reference'] + ' on ' + when + '. This payment is done.'
   });
 }
 
@@ -474,20 +479,25 @@ function proofFolder_() {
 
 function page_(title, message, color, confirm) {
   const sheetUrl = SpreadsheetApp.getActiveSpreadsheet().getUrl();
-  const button = confirm ? `
-      <button id="go" onclick="go()" style="margin-top:20px;width:100%;padding:14px;border:0;border-radius:10px;background:${confirm.color};color:#fff;font-size:16px;font-weight:700;cursor:pointer">${confirm.label}</button>
+  const buttons = confirm ? [].concat(confirm) : [];
+  const button = buttons.length ? `
+      <div id="btns" style="margin-top:20px;display:flex;gap:10px">${buttons.map((x, i) =>
+        `<button data-i="${i}" onclick="go(${i})" style="flex:1;padding:14px;border:0;border-radius:10px;background:${x.color};color:#fff;font-size:16px;font-weight:700;cursor:pointer">${x.label}</button>`).join('')}</div>
       <script>
-        function go() {
-          var b = document.getElementById('go'); b.disabled = true; b.textContent = 'Working…';
+        var choices = ${JSON.stringify(buttons.map(x => [x.action, x.ref, x.t]))};
+        function go(i) {
+          var box = document.getElementById('btns'), all = box.querySelectorAll('button');
+          all.forEach(function (x) { x.disabled = true; x.style.opacity = .5; });
+          all[i].textContent = 'Working…'; all[i].style.opacity = 1;
           google.script.run
             .withSuccessHandler(function (r) {
               document.getElementById('title').textContent = r.title;
               document.getElementById('title').style.color = r.color;
               document.getElementById('msg').innerHTML = r.message;
-              b.remove();
+              box.remove();
             })
-            .withFailureHandler(function (e) { b.disabled = false; b.textContent = 'Try again'; alert(e.message || e); })
-            .confirmDecision(${JSON.stringify(confirm.action)}, ${JSON.stringify(confirm.ref)}, ${JSON.stringify(confirm.t)});
+            .withFailureHandler(function (e) { box.querySelectorAll('button').forEach(function (x) { x.disabled = false; x.style.opacity = 1; }); alert(e.message || e); })
+            .confirmDecision(choices[i][0], choices[i][1], choices[i][2]);
         }
       </script>` : '';
   const html = `<!doctype html><html><head><meta charset="utf-8"><base target="_top"></head>
