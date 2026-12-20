@@ -33,8 +33,20 @@ const HEADERS = [
   'Vehicle', 'Rental type', 'Pick-up', 'Return', 'Days', 'Get the car', 'Location / address',
   'Total', 'Deposit', 'Paid', 'Paid via', 'Payment ref', 'Receipt', 'Customer notified', 'Notes'
 ];
-/** Bookings with these statuses block the car's dates on the website. */
+/** Bookings with these statuses block the car's dates on the website.
+ *  Pending ones hold the dates too, so nobody pays for a car someone else is already paying for:
+ *  "To check" while the owner reviews the receipt, "Awaiting payment" for UNPAID_HOURS. */
 const BLOCKING = ['Booked', 'Rented'];
+const HOLDING = ['To check', 'Awaiting payment'];
+
+/** True if this Records row keeps its car's dates taken. */
+function holds_(r, c) {
+  const st = r[c['Status'] - 1];
+  if (BLOCKING.indexOf(st) >= 0 || st === 'To check') return true;
+  if (st !== 'Awaiting payment') return false;
+  const age = (Date.now() - new Date(r[c['Received'] - 1]).getTime()) / 36e5;
+  return !(age > UNPAID_HOURS);
+}
 
 /** Run once. Google asks for permission, then the hourly check and the receipt folder are set up. */
 function setup() {
@@ -79,6 +91,10 @@ function saveBooking_(d) {
   const sheet = getSheet_();
   if (findRow_(sheet, d.ref)) return { ok: true, duplicate: true };
   const overlap = clash_(clean_(d.vehicle), String(d.pickup || ''), String(d.return || ''), '');
+  if (overlap) {
+    // Someone booked or is paying for these dates already: stop here, before the customer pays.
+    return { ok: false, taken: true, error: 'Sorry, the ' + clean_(d.vehicle) + ' was just booked for some of these dates. Please choose other dates or another car.' };
+  }
   writeRow_(sheet, sheet.getLastRow() + 1, {
     'Received': new Date(), 'Reference': clean_(d.ref), 'Status': 'Awaiting payment',
     'Name': clean_(d.name), 'Mobile': "'" + clean_(d.phone), 'Email': clean_(d.email),
@@ -87,7 +103,7 @@ function saveBooking_(d) {
     'Pick-up': toDate_(d.pickup), 'Return': toDate_(d.return), 'Days': Number(d.days) || '',
     'Get the car': clean_(d.method), 'Location / address': clean_(d.location),
     'Total': money_(d.total), 'Deposit': money_(d.deposit),
-    'Notes': overlap ? 'Check: overlaps a booked car (' + overlap + ')' : ''
+    'Notes': ''
   });
   const row = sheet.getLastRow();
   const c = cols_(sheet);
@@ -117,6 +133,11 @@ function savePayment_(d) {
   const b = readRow_(sheet, row);
   if (['Awaiting payment', 'Not paid', 'To check'].indexOf(b['Status']) < 0) {
     return { ok: false, error: 'This booking is already ' + String(b['Status']).toLowerCase() + '.' };
+  }
+  // A declined ("Not paid") booking let go of its dates: make sure nobody took them before accepting a new receipt.
+  if (b['Status'] === 'Not paid') {
+    const overlap = clash_(b['Vehicle'], day_(b['Pick-up']), day_(b['Return']), b['Reference']);
+    if (overlap) return { ok: false, error: 'Sorry, these dates were booked by someone else after your payment was declined. Please message us so we can help you pick new dates.' };
   }
   const m = String(d.image || '').match(/^data:(image\/(?:jpeg|png|webp));base64,(.+)$/);
   if (!m) return { ok: false, error: 'Please attach a photo of your receipt.' };
@@ -376,7 +397,7 @@ function availability_() {
   if (sheet.getLastRow() > 1) {
     const c = cols_(sheet);
     sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues().forEach(r => {
-      if (BLOCKING.indexOf(r[c['Status'] - 1]) < 0 || !r[c['Vehicle'] - 1]) return;
+      if (!holds_(r, c) || !r[c['Vehicle'] - 1]) return;
       const v = vehicles[r[c['Vehicle'] - 1]] || (vehicles[r[c['Vehicle'] - 1]] = { status: 'Available', booked: [] });
       const from = day_(r[c['Pick-up'] - 1]), to = day_(r[c['Return'] - 1]);
       if (from && to) v.booked.push([from, to]);
@@ -392,7 +413,7 @@ function availability_() {
   return { ok: true, updated: new Date().toISOString(), vehicles: vehicles };
 }
 
-/** Dates of a Booked or Rented booking for the same car that overlaps, or ''. */
+/** Dates of a booking for the same car that overlaps and holds its dates (Booked, Rented or pending), or ''. */
 function clash_(vehicle, from, to, exceptRef) {
   if (!vehicle || !from || !to) return '';
   const sheet = getSheet_();
@@ -400,7 +421,7 @@ function clash_(vehicle, from, to, exceptRef) {
   const c = cols_(sheet);
   const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
   const hit = rows.find(r => r[c['Vehicle'] - 1] === vehicle && r[c['Reference'] - 1] !== exceptRef &&
-    BLOCKING.indexOf(r[c['Status'] - 1]) >= 0 &&
+    holds_(r, c) &&
     from <= day_(r[c['Return'] - 1]) && to >= day_(r[c['Pick-up'] - 1]));  // return day counts: the car leaves and comes back at the same time
   return hit ? hit[c['Reference'] - 1] + ', ' + day_(hit[c['Pick-up'] - 1]) + ' to ' + day_(hit[c['Return'] - 1]) : '';
 }

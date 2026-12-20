@@ -1694,7 +1694,7 @@ function carStatus(car) {
 function clashFor(car, s, e) {
   return bookedFor(car).find(([a, b]) => s < b && e > a) || null;
 }
-/* Booked dates come from the Google Sheet (Booked and Rented bookings) */
+/* Taken dates come from the Google Sheet: Booked and Rented bookings, plus pending ones still holding their dates */
 function loadAvailability() {
   if (!BOOKING_API) return;
   fetch(BOOKING_API + '?action=availability')
@@ -1715,8 +1715,19 @@ function sendToSheets(data) {
   if (!BOOKING_API) { note.textContent = 'Demo only: no booking was actually sent.'; return; }
   note.textContent = 'Saving your booking…';
   bookingSent = postJSON(data)
-    .then(() => { note.textContent = ''; })
-    .catch(() => { note.textContent = "We couldn't save your booking. Please message us on Viber at +63 917 555 0142."; throw new Error('booking'); });
+    .then(res => {
+      if (res && res.taken) {
+        /* someone else is booking or paying for these dates: back to the form before any payment */
+        loadAvailability();
+        $('bDone').classList.add('hidden'); $('bookForm').classList.remove('hidden');
+        $('bTitle').textContent = 'Book your rental';
+        $('bErr').textContent = res.error || 'Sorry, these dates were just taken. Please choose other dates.';
+        $('bErr').classList.remove('hidden');
+        throw new Error('taken');
+      }
+      note.textContent = '';
+    })
+    .catch(e => { if (e && e.message === 'taken') throw e; note.textContent = "We couldn't save your booking. Please message us on Viber at +63 917 555 0142."; throw new Error('booking'); });
 }
 
 /* Step 2: reservation fee */
