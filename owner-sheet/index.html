@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Byahe Drive Owner Sheet · Google Sheets (demo)</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:13px Roboto,Arial,sans-serif;color:#202124;background:#F9FBFD;min-height:100vh;display:flex;flex-direction:column}
+.demo{background:#0F1B2D;color:#D6DEE9;font:13px/1.45 system-ui,sans-serif;text-align:center;padding:8px 14px}
+.demo b{color:#E2B04A}.demo a{color:#E2B04A}
+.gtop{display:flex;align-items:center;gap:10px;padding:8px 14px 2px}
+.gt{font-size:18px;color:#1F1F1F}.gchip{font-size:11px;background:#E6F4EA;color:#137333;border-radius:999px;padding:2px 9px;margin-left:4px}
+.gmenu{display:flex;gap:14px;padding:2px 14px 6px 56px;color:#444746;font-size:13.5px;flex-wrap:wrap}
+.fx{display:flex;align-items:center;border-top:1px solid #E1E3E1;border-bottom:1px solid #E1E3E1;background:#fff}
+.fx .ref{width:80px;padding:5px 10px;border-right:1px solid #E1E3E1;color:#444}.fx i{color:#9aa0a6;font-family:Georgia,serif;padding:0 10px;border-right:1px solid #E1E3E1}.fx .fv{padding:5px 12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet{flex:1;overflow:auto;background:#fff;padding:12px}
+.view{min-width:1180px}
+.hdr{background:#0F1B2D;color:#fff;padding:14px 16px}.hdr b{font-size:20px}.hdr p{margin:6px 0 0;font-size:12px;color:#C5CFDC}
+.kp{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:10px;border-top:2px solid #C8962E}
+.kp div{background:#F3F5F8;padding:10px 12px;border-right:3px solid #fff}.kp span{display:block;font-size:11px;color:#5f6368}.kp b{display:block;font-size:22px;margin-top:6px;color:#0F1B2D}
+.kp .warn{background:#FFF6DB}.kp .warn span{color:#8a6100}
+.two{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:18px;margin-top:14px;align-items:start}
+table.fl{width:100%;border-collapse:collapse}
+table.fl th{background:#0F1B2D;color:#fff;font-weight:600;font-size:11.5px;text-align:left;padding:8px}
+table.fl td{border-bottom:1px solid #E8EAED;padding:6px 8px;vertical-align:middle;font-size:12px}
+table.fl td.ph{width:92px;padding:0}table.fl td.ph img{width:92px;height:62px;object-fit:cover;display:block}
+.st{display:inline-block;padding:3px 10px;border-radius:4px;font-weight:600;font-size:11.5px}
+.s-Available{background:#E6F4EA;color:#137333}.s-Rented{background:#E3EEFB;color:#1A56A8}.s-Booked{background:#E3EEFB;color:#1A56A8}
+.s-To{background:#FFF1C9;color:#8a6100}.s-Awaiting{background:#F1F3F4;color:#5f6368}.s-Returned{background:#EDE7F6;color:#5E35B1}.s-Cancelled,.s-Not{background:#FCE8E6;color:#B3261E}
+.cal{border-top:2px solid #C8962E}
+.cal .ch{display:flex;justify-content:space-between;align-items:center;background:#F3F5F8;padding:8px 10px;font-weight:700;color:#0F1B2D}
+.cal .ch button{border:1px solid #CBD2DC;background:#fff;border-radius:6px;width:28px;height:26px;cursor:pointer}
+.lg{display:flex;gap:6px;padding:6px 0;font-size:10.5px}.lg span{padding:2px 8px;border-radius:3px}
+.cal table{width:100%;border-collapse:collapse;table-layout:fixed}.cal th{background:#0F1B2D;color:#fff;font-weight:600;font-size:11px;padding:6px 0}
+.cal td{border:1px solid #E1E3E1;height:62px;vertical-align:top;padding:3px 4px;font-size:10px;overflow:hidden}
+.cal td .n{color:#5f6368}.cal td.o{background:#F8F9FA;color:#bbb}.cal td.t{box-shadow:inset 0 0 0 2px #0F1B2D}
+.cal td div.e{font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:3px;padding:1px 3px}
+.e.Rented{background:#E6F4EA;color:#137333}.e.Booked{background:#E3EEFB;color:#1A56A8}.e.To{background:#FFF1C9;color:#8a6100}
+.chk{margin-top:16px;border:1px solid #F3D98B;background:#FFFBEF;border-radius:10px;padding:12px 14px}
+.chk h4{margin:0 0 8px;color:#8a6100;font-size:13px}
+.mail{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #EADFB8;border-radius:8px;padding:10px;margin-top:8px}
+.mail img{width:54px;height:72px;object-fit:cover;border-radius:4px;border:1px solid #ddd;cursor:zoom-in}
+.mail .nr{width:54px;height:72px;border-radius:4px;background:#F1F3F4;display:grid;place-items:center;color:#80868b;font-size:10px;text-align:center}
+.mail .tx{flex:1;font-size:12.5px;line-height:1.45}.mail .tx b{color:#0F1B2D}
+.mail button{border:0;border-radius:6px;padding:8px 14px;font-weight:700;cursor:pointer;margin-left:6px}
+.ap{background:#137333;color:#fff}.dc{background:#fff;color:#B3261E;border:1px solid #F1B8B2!important}
+table.rc{border-collapse:collapse;min-width:1700px;font-size:12px}
+table.rc th{background:#0F1B2D;color:#fff;font-weight:600;padding:7px 8px;text-align:left;white-space:nowrap;position:sticky;top:0}
+table.rc td{border:1px solid #E8EAED;padding:6px 8px;white-space:nowrap;max-width:260px;overflow:hidden;text-overflow:ellipsis}
+tr.me td{background:#FFFBEF}.you{background:#C8962E;color:#fff;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:700;margin-left:6px}
+.tabs2{display:flex;gap:4px;padding:4px 10px;border-top:1px solid #E1E3E1;background:#F8F9FA;position:sticky;bottom:0}
+.tabs2 button{border:0;background:none;padding:7px 14px;border-radius:6px 6px 0 0;color:#444;font:500 13px Roboto,Arial,sans-serif;cursor:pointer}
+.tabs2 button.on{background:#E1EAF8;color:#0B57D0;box-shadow:inset 0 -3px 0 #C8962E}
+.big{position:fixed;inset:0;background:rgba(0,0,0,.85);display:grid;place-items:center;z-index:9;cursor:zoom-out}.big img{max-width:92vw;max-height:92vh}
+</style>
+</head>
+<body>
+<div class="demo"><b>Portfolio demo</b> · A copy of the owner's Google Sheet with sample bookings. Bookings you make on the <a href="../" target="_blank">website</a> in this browser show up here too.</div>
+<div class="gtop">
+<svg width="30" height="38" viewBox="0 0 30 38" aria-hidden="true"><path d="M3 0h17l10 10v25a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V3a3 3 0 0 1 3-3z" fill="#0F9D58"/><path d="M20 0l10 10H23a3 3 0 0 1-3-3z" fill="#87CEAC"/><rect x="6" y="16" width="18" height="14" rx="1" fill="#fff"/><path d="M6 21h18M6 25.5h18M13 16v14" stroke="#0F9D58" stroke-width="1.6"/></svg>
+<div class="gt">Byahe Drive Owner Sheet <span class="gchip">Demo copy</span></div>
+</div>
+<div class="gmenu"><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Data</span><span>Tools</span><span>Extensions</span><span>Help</span></div>
+<div class="fx"><div class="ref" id="ref">A1</div><i>fx</i><div class="fv" id="fv">Byahe Drive</div></div>
+<div class="sheet"><div class="view" id="view"></div></div>
+<div class="tabs2"><button data-t="owner" class="on">Owner view</button><button data-t="records">Records</button></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const peso=n=>"₱"+Math.round(+n||0).toLocaleString("en-PH");
+const num=v=>typeof v==="number"?v:+(String(v||"").replace(/[^\d.]/g,""))||0;
+const CARS=[["Toyota Vios (Silver)",1800,"vios-silver.webp"],["Toyota Vios (Black)",2000,"vios-exterior.webp"],["Mitsubishi Xpander",2800,"xpander-exterior.webp"],["Toyota Innova (Silver)",3200,"innova-silver.webp"],["Toyota Innova (White)",3400,"innova-white.webp"],["Toyota Fortuner",4500,"fortuner-front.webp"],["Toyota Hiace GL Grandia",5500,"hiace-exterior.webp"]];
+const SHORT={"Toyota Vios (Silver)":"Vios S","Toyota Vios (Black)":"Vios B","Mitsubishi Xpander":"Xpander","Toyota Innova (Silver)":"Innova S","Toyota Innova (White)":"Innova W","Toyota Fortuner":"Fortuner","Toyota Hiace GL Grandia":"Hiace"};
+const today=new Date().toLocaleDateString("en-CA",{timeZone:"Asia/Manila"});
+const addD=(d,n)=>{const x=new Date(d+"T12:00:00");x.setDate(x.getDate()+n);return x.toLocaleDateString("en-CA")};
+const fmt=d=>new Date(d+"T12:00:00").toLocaleDateString("en-US",{month:"short",day:"numeric"});
+const daysBetween=(a,b)=>Math.max(1,Math.round((new Date(b+"T12:00")-new Date(a+"T12:00"))/864e5));
+/* sample bookings, dated around today so the demo always looks current */
+const S=[["BYD-J4T2QX","Joel Tan","Toyota Vios (Silver)",-22,-20,"Returned","GCash"],["BYD-RL9K2A","Rica Lim","Toyota Innova (White)",-15,-13,"Cancelled",""],
+ ["BYD-B7V1NC","Bea Villanueva","Toyota Hiace GL Grandia",-11,-9,"Returned","Maya"],["BYD-P3G8RF","Paolo Garcia","Toyota Fortuner",-1,2,"Rented","GCash"],
+ ["BYD-M5S6TD","Mark Santos","Toyota Hiace GL Grandia",1,4,"Booked","GCash"],["BYD-C2M9XP","Carlo Mendoza","Mitsubishi Xpander",3,5,"Awaiting payment",""],
+ ["BYD-D8C4KL","Daniel Cruz","Toyota Vios (Black)",7,8,"Booked","Maya"],["BYD-J6R3WE","Jasmine Reyes","Toyota Vios (Silver)",9,11,"To check","GCash"]].map(([ref,name,vehicle,a,b,status,via],i)=>{
+  const pickup=addD(today,a),ret=addD(today,b),car=CARS.find(c=>c[0]===vehicle),d=daysBetween(pickup,ret),paid=["Returned","Rented","Booked","To check"].includes(status);
+  return{ref,name,vehicle,pickup,return:ret,days:d,status,received:new Date(addD(today,Math.min(a,0)-3)+"T09:00:00").getTime()+i*36e5,phone:"0917 555 01"+(20+i),email:name.split(" ")[0].toLowerCase()+"@example.com",
+   via:["Viber","Call or text","Facebook/Messenger"][i%3],rentalType:i%3===1?"With Driver":"Self-Drive",method:i%2?"Delivery":"Pick-up",location:i%2?"Delivery to Makati":"Makati Hub",
+   total:car[1]*d,deposit:5000,paid:paid?1000:0,paidVia:via,payRef:paid?"10"+(48213590+i*7351):"",notes:status==="Cancelled"?"No payment within 24 hours":""}});
+const MINE_KEY="byaheDemo:mine";
+const mine=()=>{try{return JSON.parse(localStorage.getItem(MINE_KEY)||"[]")}catch(e){return[]}};
+function all(){return[...S,...mine().map(b=>({...b,me:1,total:num(b.total)}))].sort((a,b)=>a.received-b.received)}
+let TAB="owner",CY,CM;{const t=new Date(today+"T12:00");CY=t.getFullYear();CM=t.getMonth()}
+const isPaidSale=b=>["Booked","Rented","Returned"].includes(b.status);
+function owner(){
+  const L=all(),ym=today.slice(0,7);
+  const salesM=L.filter(b=>isPaidSale(b)&&b.pickup.slice(0,7)===ym).reduce((a,b)=>a+num(b.total),0);
+  const sales=L.filter(isPaidSale).reduce((a,b)=>a+num(b.total),0);
+  const toCheck=L.filter(b=>b.status==="To check"),upcoming=L.filter(b=>b.status==="Booked"&&b.pickup>today).length,rentedNow=L.filter(b=>b.status==="Rented").length;
+  let h=`<div class="hdr"><b>Byahe Drive</b><p>Bookings from the website land here. Approve payments from the email. When a car comes back, set its Status to Available.</p></div>
+  <div class="kp"><div><span>Sales this month</span><b>${peso(salesM)}</b></div><div><span>Total sales</span><b>${peso(sales)}</b></div><div class="warn"><span>Payments to check</span><b>${toCheck.length}</b></div><div><span>Upcoming bookings</span><b>${upcoming}</b></div><div><span>Cars rented now</span><b>${rentedNow}</b></div></div>`;
+  if(toCheck.length)h+=`<div class="chk"><h4>📧 Owner's email · payment to check (in the real system this arrives in Gmail)</h4>${toCheck.map(b=>`<div class="mail">${b.receipt?`<img src="${b.receipt}" alt="Receipt" data-big>`:`<div class="nr">Sample receipt</div>`}<div class="tx"><b>${esc(b.ref)}${b.me?'<span class="you">Your booking</span>':""}</b> · ${esc(b.name)} paid ${peso(b.paid||1000)} by ${esc(b.paidVia||"GCash")}${b.payRef?" (ref "+esc(b.payRef)+")":""}<br>${esc(b.vehicle)} · ${fmt(b.pickup)} – ${fmt(b.return)} · ${peso(b.total)}</div><div><button class="ap" data-ap="${esc(b.ref)}">Approve</button><button class="dc" data-dc="${esc(b.ref)}">Decline</button></div></div>`).join("")}</div>`;
+  h+=`<div class="two"><table class="fl"><thead><tr><th colspan="2">Car</th><th>Rate / day</th><th>Status</th><th>Current or next renter</th><th>Rentals</th><th>Sales</th></tr></thead><tbody>`;
+  CARS.forEach(([n,r,img])=>{const B=L.filter(b=>b.vehicle===n),now=B.find(b=>b.status==="Rented"),st=now?"Rented":"Available";
+    const next=B.filter(b=>["Booked","To check"].includes(b.status)&&b.pickup>=today).sort((a,b)=>a.pickup<b.pickup?-1:1)[0],last=B.filter(b=>b.status==="Returned").sort((a,b)=>a.return<b.return?1:-1)[0];
+    const who=now?`<b style="color:#1A56A8">Now: ${esc(now.name)} · ${fmt(now.pickup)} – ${fmt(now.return)}</b>`:(next?`Next: ${esc(next.name)} · ${fmt(next.pickup)} – ${fmt(next.return)}${next.status==="To check"?" (payment to check)":""}`:"Free · no upcoming booking")+(last?`<br>Last: ${esc(last.name)} · ${fmt(last.pickup)} – ${fmt(last.return)}`:(now?"":"<br>No rentals yet"));
+    const done=B.filter(isPaidSale);
+    h+=`<tr><td class="ph"><img src="../img/${img}" alt=""></td><td><b>${esc(n)}</b></td><td>${peso(r)}</td><td><span class="st s-${st}">${st}</span></td><td>${who}</td><td>${done.length}</td><td><b>${peso(done.reduce((a,b)=>a+num(b.total),0))}</b></td></tr>`});
+  h+=`</tbody></table><div class="cal"><div class="ch"><button id="cp" aria-label="Previous month">‹</button><span>Calendar · ${new Date(CY,CM,1).toLocaleDateString("en-US",{month:"long",year:"numeric"})}</span><button id="cn" aria-label="Next month">›</button></div>
+  <div class="lg"><span class="e Rented">Rented</span><span class="e Booked">Booked</span><span class="e To">To check ?</span></div><table><thead><tr>${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(d=>`<th>${d}</th>`).join("")}</tr></thead><tbody>`;
+  const first=new Date(CY,CM,1),start=new Date(first);start.setDate(1-first.getDay());
+  for(let w=0;w<6;w++){h+="<tr>";for(let d=0;d<7;d++){const x=new Date(start);x.setDate(start.getDate()+w*7+d);const iso=x.toLocaleDateString("en-CA");
+    const ev=L.filter(b=>["Rented","Booked","To check"].includes(b.status)&&iso>=b.pickup&&iso<=b.return);
+    h+=`<td class="${x.getMonth()!==CM?"o":""} ${iso===today?"t":""}"><span class="n">${x.getDate()}</span>${ev.map(b=>`<div class="e ${b.status.split(" ")[0]}">${SHORT[b.vehicle]}: ${esc(b.name.split(" ")[0])}${b.status==="To check"?"?":""}</div>`).join("")}</td>`}h+="</tr>"}
+  h+=`</tbody></table></div></div>`;
+  return h}
+const HEAD=["Received","Reference","Status","Name","Mobile","Email","Contact via","Vehicle","Rental type","Pick-up","Return","Days","Get the car","Location / address","Total","Deposit","Paid","Paid via","Payment ref","Receipt","Notes"];
+function records(){
+  const L=all();
+  return `<table class="rc"><thead><tr>${HEAD.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${L.map(b=>`<tr class="${b.me?"me":""}"><td>${new Date(b.received).toLocaleString("en-US",{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"})}</td><td><b>${esc(b.ref)}</b>${b.me?'<span class="you">You</span>':""}</td><td><span class="st s-${b.status.split(" ")[0]}">${esc(b.status)}</span></td><td>${esc(b.name)}</td><td>${esc(b.phone)}</td><td>${esc(b.email)}</td><td>${esc(b.via)}</td><td>${esc(b.vehicle)}</td><td>${esc(b.rentalType)}</td><td>${fmt(b.pickup)}</td><td>${fmt(b.return)}</td><td>${esc(b.days)}</td><td>${esc(b.method)}</td><td>${esc(b.location)}</td><td>${peso(b.total)}</td><td>${peso(num(b.deposit))}</td><td>${b.paid?peso(b.paid):""}</td><td>${esc(b.paid?b.paidVia:"")}</td><td>${esc(b.payRef||"")}</td><td>${b.receipt?'<a href="#" data-rc="'+esc(b.ref)+'">View receipt</a>':b.paid?"Saved in Drive":""}</td><td>${esc(b.notes||"")}</td></tr>`).join("")}</tbody></table>`}
+function draw(){$("#view").innerHTML=TAB==="owner"?owner():records();document.querySelectorAll(".tabs2 button").forEach(b=>b.classList.toggle("on",b.dataset.t===TAB))}
+document.querySelector(".tabs2").onclick=e=>{const b=e.target.closest("[data-t]");if(b){TAB=b.dataset.t;draw()}};
+function decide(ref,ok){const S2=S.find(b=>b.ref===ref);
+  if(S2){S2.status=ok?(S2.pickup<=today?"Rented":"Booked"):"Not paid";return draw()}
+  const l=mine(),b=l.find(x=>x.ref===ref);if(!b)return;b.status=ok?(b.pickup<=today?"Rented":"Booked"):"Not paid";if(!ok)b.notes="Receipt declined";try{localStorage.setItem(MINE_KEY,JSON.stringify(l))}catch(e){}draw()}
+$("#view").onclick=e=>{const a=e.target.closest("[data-ap]"),d=e.target.closest("[data-dc]"),im=e.target.closest("[data-big]"),rc=e.target.closest("[data-rc]");
+  if(a)decide(a.dataset.ap,true);if(d)decide(d.dataset.dc,false);
+  if(e.target.id==="cp"){CM--;if(CM<0){CM=11;CY--}draw()}if(e.target.id==="cn"){CM++;if(CM>11){CM=0;CY++}draw()}
+  const src=im?im.src:rc?(mine().find(x=>x.ref===rc.dataset.rc)||{}).receipt:"";if(rc)e.preventDefault();
+  if(src){const o=document.createElement("div");o.className="big";o.innerHTML=`<img src="${src}" alt="Receipt">`;o.onclick=()=>o.remove();document.body.appendChild(o)}};
+addEventListener("storage",e=>{if(e.key===MINE_KEY)draw()});
+draw();
+</script>
+</body>
+</html>

@@ -860,6 +860,7 @@ html.dark .text-slate-700{color:#C3CCD9}
       <div id="paySent" class="mx-auto mt-4 hidden max-w-md rounded-2xl bg-emerald-50 p-5 text-left text-sm text-emerald-900">
         <p class="flex items-center gap-2 font-extrabold"><i data-lucide="circle-check" class="h-5 w-5"></i> Payment sent</p>
         <p class="mt-1.5">We're checking it now. Once it's approved you'll get an email, and our team will reach you on <b id="pVia">Viber</b> to arrange your car.</p>
+        <a href="owner-sheet/" target="_blank" rel="noopener" class="mt-3 inline-flex items-center gap-1.5 font-bold text-emerald-900 underline underline-offset-4">See how it lands in the owner's Google Sheet (demo)</a>
       </div>
 
       <p class="mx-auto mt-4 max-w-md text-sm text-slate-600">Questions? Message us on <a href="viber://chat?number=%2B639175550142" class="font-bold text-ink underline underline-offset-4">Viber</a> at +63 917 555 0142.</p>
@@ -1678,6 +1679,7 @@ $('bookForm').addEventListener('submit', e => {
     contactVia: via, contactDetail: reach,
     source: location.href.split('#')[0]
   });
+  demoKeep({ ref, name, phone, email, via, reach, vehicle: car.name, rentalType: mode === 'driver' ? 'With Driver' : 'Self-Drive', pickup: $('bStart').value, return: $('bEnd').value, days: days(), method: state.method === 'deliver' ? 'Delivery' : 'Pick-up', location: where, total: $('sTotal').textContent, deposit: $('sDep').textContent });
   showPayStep(ref, via);
   $('bName').value = $('bPhone').value = $('bEmail').value = $('bAddr').value = $('bReach').value = '';
   reachAuto = true;
@@ -1710,6 +1712,12 @@ function postJSON(data) {
     .then(t => { try { return JSON.parse(t); } catch (e) { return {}; } });
 }
 let bookingSent = Promise.resolve();
+/* Portfolio demo: keep a copy of this visitor's bookings in their browser, for the owner sheet demo page (owner-sheet/) */
+function demoKeep(b) { try { const k = 'byaheDemo:mine', l = JSON.parse(localStorage.getItem(k) || '[]'); l.push({ ...b, received: Date.now(), status: 'Awaiting payment' }); localStorage.setItem(k, JSON.stringify(l)); } catch (e) {} }
+function demoPaid(ref, via, pref, img) {
+  try { const k = 'byaheDemo:mine', l = JSON.parse(localStorage.getItem(k) || '[]'), b = l.find(x => x.ref === ref); if (!b) return;
+    Object.assign(b, { status: 'To check', paidVia: via, payRef: pref, paid: 1000, receipt: img && img.length < 900000 ? img : '' });
+    try { localStorage.setItem(k, JSON.stringify(l)); } catch (e) { b.receipt = ''; localStorage.setItem(k, JSON.stringify(l)); } } catch (e) {} }
 function sendToSheets(data) {
   const note = $('bSaveNote');
   if (!BOOKING_API) { note.textContent = 'Demo only: no booking was actually sent.'; return; }
@@ -1807,6 +1815,7 @@ $('pSend').addEventListener('click', () => {
     $('dHead').textContent = 'Payment sent!';
     $('pSub').innerHTML = `Salamat, <span id="cName" class="font-semibold text-ink">${esc($('cName').textContent)}</span>! We got your receipt for booking <b>${esc(payRef)}</b>.`;
     $('bTitle').textContent = 'Payment sent';
+    demoPaid(payRef, payMethod(), r, payImg);
     icons();
   };
   if (!BOOKING_API) { $('bSaveNote').textContent = 'Demo only: no payment proof was actually sent.'; return done(); }
